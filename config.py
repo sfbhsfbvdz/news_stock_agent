@@ -1,15 +1,22 @@
 # -*- coding: utf-8 -*-
-"""全局配置:媒体源画像、行业关键词、情绪词、AI 产业链定义。"""
+"""全局配置:平台画像、行业关键词、情绪词、AI 产业链定义。"""
 
 # ---------------------------------------------------------------------------
-# 媒体源画像:weight = 该媒体对行情影响的可信度权重;kind 用于报告分组
+# 平台画像:weight = 该平台信号对行情影响的可信度权重;kind 用于报告分组
+# 每个平台在 platforms/ 下有独立模块,可单独调用
 # ---------------------------------------------------------------------------
-MEDIA_PROFILES = {
-    "weibo":        {"display": "微博热搜",     "weight": 0.8, "kind": "社交热搜"},
-    "baidu":        {"display": "百度热搜",     "weight": 0.8, "kind": "社交热搜"},
-    "wallstreetcn": {"display": "华尔街见闻",   "weight": 1.5, "kind": "财经媒体"},
-    "kr36":         {"display": "36氪快讯",     "weight": 1.2, "kind": "科技媒体"},
-    "ithome":       {"display": "IT之家",       "weight": 1.0, "kind": "科技媒体"},
+PLATFORM_PROFILES = {
+    "weibo":        {"display": "微博",        "weight": 0.8, "kind": "国内社交"},
+    "bilibili":     {"display": "B站",         "weight": 0.7, "kind": "国内社交"},
+    "douyin":       {"display": "抖音",        "weight": 0.9, "kind": "国内社交"},
+    "instagram":    {"display": "Instagram",   "weight": 0.6, "kind": "海外社交"},
+    "twitter":      {"display": "Twitter(X)",  "weight": 1.2, "kind": "海外社交"},
+    "facebook":     {"display": "Facebook",    "weight": 0.5, "kind": "海外社交"},
+    "tiktok":       {"display": "TikTok",      "weight": 0.7, "kind": "海外社交"},
+    "baidu":        {"display": "百度热搜",     "weight": 0.8, "kind": "资讯媒体"},
+    "wallstreetcn": {"display": "华尔街见闻",   "weight": 1.5, "kind": "资讯媒体"},
+    "kr36":         {"display": "36氪快讯",     "weight": 1.2, "kind": "资讯媒体"},
+    "ithome":       {"display": "IT之家",       "weight": 1.0, "kind": "资讯媒体"},
 }
 
 # ---------------------------------------------------------------------------
@@ -19,23 +26,24 @@ INDUSTRY_KEYWORDS = {
     "AI算力/芯片": [
         "英伟达", "NVIDIA", "nvidia", "GPU", "芯片", "半导体", "算力", "台积电",
         "AMD", "寒武纪", "昇腾", "HBM", "光模块", "CPO", "晶圆", "存储芯片", "EDA",
+        "chip", "semiconductor", "TSMC",
     ],
     "大模型/AI应用": [
         "OpenAI", "GPT", "Claude", "Anthropic", "大模型", "AIGC", "豆包", "文心",
         "通义", "Gemini", "DeepSeek", "Kimi", "Sora", "Copilot", "智能体", "Agent",
-        "AI应用", "人工智能",
+        "AI应用", "人工智能", "LLM", "ChatGPT",
     ],
     "机器人/智能驾驶": [
         "机器人", "人形机器人", "具身智能", "特斯拉", "Optimus", "FSD",
-        "自动驾驶", "智能驾驶", "激光雷达", "萝卜快跑",
+        "自动驾驶", "智能驾驶", "激光雷达", "萝卜快跑", "robot", "Tesla", "robotaxi",
     ],
     "数据中心/云计算": [
         "数据中心", "IDC", "云计算", "阿里云", "AWS", "Azure", "液冷",
-        "服务器", "东数西算", "算力中心",
+        "服务器", "东数西算", "算力中心", "datacenter", "data center", "cloud",
     ],
     "消费电子": [
         "苹果", "iPhone", "AI手机", "AI PC", "AIPC", "华为", "小米", "折叠屏",
-        "VR", "AR", "眼镜", "耳机",
+        "VR", "AR", "眼镜", "耳机", "Apple",
     ],
     "新能源": ["新能源", "锂电", "光伏", "储能", "充电桩", "电池", "风电"],
     "医药生物": ["医药", "创新药", "疫苗", "生物医药", "集采", "医疗"],
@@ -51,10 +59,12 @@ AI_CORE_INDUSTRIES = ["AI算力/芯片", "大模型/AI应用", "机器人/智能
 POSITIVE_WORDS = [
     "发布", "突破", "增长", "大涨", "上涨", "合作", "中标", "融资", "上市",
     "创新高", "涨价", "扩产", "开源", "升级", "利好", "超预期", "落地", "量产",
+    "surge", "beat", "launch", "partnership", "record", "breakthrough",
 ]
 NEGATIVE_WORDS = [
     "下跌", "暴跌", "大跌", "裁员", "禁令", "制裁", "处罚", "罚款", "亏损",
     "召回", "起诉", "泄露", "停产", "利空", "不及预期", "延期", "断供", "调查",
+    "ban", "lawsuit", "layoff", "drop", "probe", "recall",
 ]
 
 # 建议档位阈值(行业加权得分)

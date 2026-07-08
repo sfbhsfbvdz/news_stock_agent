@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
 """新闻热搜 → 行业影响 → AI 产业投资建议 助手(入口)。
 
+每个主流平台是独立可调用的能力,单独出报告;最后给全平台加权综合建议。
+
 用法:
-    python3 main.py                 # 实时爬取各媒体热搜并生成当日报告
-    python3 main.py --mock          # 无网环境用内置样例数据跑通全链路
-    python3 main.py --date 2026-07-08 --output output
+    python3 main.py                          # 跑全部平台 + 综合报告
+    python3 main.py --mock                   # 无网/无凭据环境用样例数据跑通
+    python3 main.py --platform weibo         # 只调用微博一个平台的能力
+    python3 main.py --platform twitter,weibo # 指定多个平台
+    python3 main.py --accounts twitter:elonmusk,weibo:xxx   # 账号分析(接口预留)
 
 流程:
-    [1/4] 爬取各大媒体热搜  (crawler.crawl_all)
-    [2/4] 行业影响分析      (analyzer.analyze,AI 模型接口预留)
-    [3/4] 生成投资建议      (advisor.build_advice,聚焦 AI 产业链)
-    [4/4] 输出当日报告      (output/{date}/report.md + json)
+    [1/3] 逐平台独立执行  platform.run(): 抓取→分析→该平台基本面推荐+投资建议
+    [2/3] 全平台加权汇总  → 综合投资建议(聚焦 AI 产业链)
+    [3/3] 输出 output/{date}/platform_{key}.md ×N + report.md + analysis.json
 """
 import argparse
 import datetime
@@ -19,68 +22,81 @@ import logging
 import os
 import sys
 
-from crawler import crawl_all
-from analyzer import analyze, aggregate_by_industry, AIModelClient
-from advisor import build_advice, render_report
+from platforms import get_platform, all_platform_keys
+from platforms.base import NewsItem
+from analyzer import AIModelClient, aggregate_by_industry
+from advisor import build_advice, render_platform_report, render_overall_report
+from account_watcher import AccountWatcher, parse_accounts_arg
 
 log = logging.getLogger("main")
 
 
 def parse_args():
     p = argparse.ArgumentParser(description="新闻热搜对股价预测助手(聚焦 AI 产业)")
-    p.add_argument("--date", default=datetime.date.today().isoformat(),
-                   help="报告日期,默认今天")
+    p.add_argument("--date", default=datetime.date.today().isoformat(), help="报告日期,默认今天")
     p.add_argument("--output", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "output"),
                    help="输出根目录")
+    p.add_argument("--platform", default="all",
+                   help="要调用的平台,逗号分隔,如 weibo,twitter;默认 all。可选: " + "/".join(all_platform_keys()))
     p.add_argument("--mock", action="store_true", help="使用内置样例数据(离线调试)")
-    p.add_argument("--ai-endpoint", default=None,
-                   help="AI 分析模型接口地址(预留,暂未实现)")
+    p.add_argument("--ai-endpoint", default=None, help="AI 分析模型接口地址(预留,暂未实现)")
+    p.add_argument("--accounts", default=None,
+                   help="个人账号内容分析,格式 platform:account_id,逗号分隔(接口预留)")
     return p.parse_args()
 
 
 def main():
     logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(message)s",
-                        datefmt="%H:%M:%S")
+                        format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
     args = parse_args()
     out_dir = os.path.join(args.output, args.date)
     os.makedirs(out_dir, exist_ok=True)
 
-    log.info("[main] ===== 新闻→股价预测助手 启动 date=%s mock=%s =====", args.date, args.mock)
+    keys = all_platform_keys() if args.platform == "all" else [k.strip() for k in args.platform.split(",")]
+    log.info("[main] ===== 启动 date=%s platforms=%s mock=%s =====", args.date, keys, args.mock)
 
-    log.info("[main] [1/4] 爬取各大媒体热搜...")
-    news, source_status = crawl_all(mock=args.mock)
-    log.info("[main] [1/4] 共获取新闻 %d 条,源状态: %s", len(news), source_status)
-    if not news:
-        log.error("[main] 所有媒体源均抓取失败,退出")
+    ai_client = AIModelClient(endpoint=args.ai_endpoint) if args.ai_endpoint else None
+
+    # -- [1/3] 逐平台独立执行 --------------------------------------------------
+    sections = []
+    for i, key in enumerate(keys, 1):
+        log.info("[main] [1/3] (%d/%d) 调用平台能力: %s", i, len(keys), key)
+        agent = get_platform(key)
+        section = agent.run(mock=args.mock, ai_client=ai_client)
+        sections.append(section)
+        path = os.path.join(out_dir, "platform_%s.md" % key)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(render_platform_report(args.date, section))
+        log.info("[main] 已写出单平台报告: %s", path)
+
+    if not any(s["analyzed"] for s in sections):
+        log.error("[main] 所有平台均无有效数据,退出")
         sys.exit(1)
 
-    log.info("[main] [2/4] 行业影响分析...")
-    ai_client = AIModelClient(endpoint=args.ai_endpoint) if args.ai_endpoint else None
-    results = analyze(news, ai_client=ai_client)
-    industry_agg = aggregate_by_industry(results)
-    log.info("[main] [2/4] 涉及行业 %d 个: %s", len(industry_agg), list(industry_agg))
+    # -- [2/3] 全平台加权汇总 → 综合建议 ---------------------------------------
+    log.info("[main] [2/3] 全平台加权汇总(共 %d 个平台)...", len(sections))
+    all_analyzed = [n for s in sections for n in s["analyzed"]]
+    overall_agg = aggregate_by_industry(all_analyzed)
+    overall_advice = build_advice(overall_agg)
+    log.info("[main] [2/3] 综合覆盖行业 %d 个: %s", len(overall_agg), list(overall_agg))
 
-    log.info("[main] [3/4] 生成投资建议(聚焦 AI 产业链)...")
-    advice = build_advice(industry_agg)
+    # -- 个人账号内容分析(接口预留) -------------------------------------------
+    account_results = []
+    if args.accounts:
+        watcher = AccountWatcher(accounts=parse_accounts_arg(args.accounts))
+        account_results = watcher.analyze_accounts(ai_client=ai_client)
 
-    log.info("[main] [4/4] 输出当日报告...")
-    report_md = render_report(args.date, advice, industry_agg, source_status)
-    paths = {
-        "report": os.path.join(out_dir, "report.md"),
-        "raw_news": os.path.join(out_dir, "raw_news.json"),
-        "analysis": os.path.join(out_dir, "analysis.json"),
-    }
-    with open(paths["report"], "w", encoding="utf-8") as f:
+    # -- [3/3] 输出综合报告 -----------------------------------------------------
+    log.info("[main] [3/3] 输出综合报告...")
+    report_md = render_overall_report(args.date, sections, overall_advice)
+    report_path = os.path.join(out_dir, "report.md")
+    with open(report_path, "w", encoding="utf-8") as f:
         f.write(report_md)
-    with open(paths["raw_news"], "w", encoding="utf-8") as f:
-        json.dump([n.to_dict() for n in news], f, ensure_ascii=False, indent=2)
-    with open(paths["analysis"], "w", encoding="utf-8") as f:
-        json.dump({"advice": advice, "industry_agg": industry_agg},
+    with open(os.path.join(out_dir, "analysis.json"), "w", encoding="utf-8") as f:
+        json.dump({"platforms": sections, "overall_advice": overall_advice,
+                   "overall_industry_agg": overall_agg, "accounts": account_results},
                   f, ensure_ascii=False, indent=2)
-    for name, path in paths.items():
-        log.info("[main] 已写出 %s: %s", name, path)
-
+    log.info("[main] 已写出综合报告: %s", report_path)
     log.info("[main] ===== 完成 =====")
     print()
     print(report_md)

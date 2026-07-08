@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""行业影响分析:新闻 → 行业归类 → 情绪打分(按媒体权重加权)。
+"""行业影响分析:新闻 → 行业归类 → 情绪打分(按平台权重加权)。
 
 打分有两条路径:
 1. AIModelClient —— AI 分析模型接口(预留,尚未接入,调用会抛 NotImplementedError)
@@ -8,7 +8,7 @@
 import logging
 
 from config import (
-    MEDIA_PROFILES, INDUSTRY_KEYWORDS,
+    PLATFORM_PROFILES, INDUSTRY_KEYWORDS,
     POSITIVE_WORDS, NEGATIVE_WORDS,
 )
 
@@ -71,12 +71,12 @@ def rule_analyze(news_items):
         if not industries:
             continue
         senti, words = _sentiment(item.title)
-        media_w = MEDIA_PROFILES.get(item.source, {}).get("weight", 1.0)
+        media_w = PLATFORM_PROFILES.get(item.source, {}).get("weight", 1.0)
         score = senti * media_w * _rank_factor(item.rank)
         results.append({
             "title": item.title,
             "source": item.source,
-            "source_display": MEDIA_PROFILES.get(item.source, {}).get("display", item.source),
+            "source_display": PLATFORM_PROFILES.get(item.source, {}).get("display", item.source),
             "rank": item.rank,
             "industries": industries,
             "sentiment": senti,

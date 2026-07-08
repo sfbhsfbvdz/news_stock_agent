@@ -1,0 +1,51 @@
+README.md
+  s_51b8bd0ea31301::t_d7f6c56238de6e 3,11-13,16-26,30,32-34,38,40,42-44
+account_watcher.py
+  s_51b8bd0ea31301::t_f50e45d26ddc0d 1-56
+advisor.py
+  s_51b8bd0ea31301::t_b468c2c4a43d71 2,5,10,39-41,44-45,47-49,51,55-56,58,60-105,108-110
+analyzer.py
+  s_51b8bd0ea31301::t_917d1fda493128 2,11,74,79
+config.py
+  s_51b8bd0ea31301::t_522254fae3c432 2,5-6,8-19,29,34,38,42,46,62,67
+main.py
+  s_51b8bd0ea31301::t_e92f65e9a2939e 4-5,7-11,14-16,25-29,36,39-40,42-44,50,55-58,60-73,76-93,95-97,99
+platforms/__init__.py
+  s_51b8bd0ea31301::t_cd7c926ca2ccc4 1-27
+platforms/base.py
+  s_51b8bd0ea31301::t_c1d8dc9a4555e4 2,4-6,17,19,32-33,36,43-47,52,54-92,94-96,98-121
+platforms/bilibili.py
+  s_51b8bd0ea31301::t_bfe2c79c97f304 1-26
+platforms/douyin.py
+  s_51b8bd0ea31301::t_725195ec776ff3 1-25
+platforms/facebook.py
+  s_51b8bd0ea31301::t_295daa04ef26c2 1-19
+platforms/instagram.py
+  s_51b8bd0ea31301::t_8f831cfbe4c78d 1-19
+platforms/news_media.py
+  s_51b8bd0ea31301::t_7e6ae70ad63b25 1-93
+platforms/tiktok.py
+  s_51b8bd0ea31301::t_9a760f1745568a 1-19
+platforms/twitter.py
+  s_51b8bd0ea31301::t_ef156085c75dff 1-21
+platforms/weibo.py
+  s_51b8bd0ea31301::t_899447823bf207 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "ccb562932831a923940b834802e9c0504735bf39",
+  "prompts": {},
+  "sessions": {
+    "s_51b8bd0ea31301": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_51b8bd0ea31301",
+        "model": "unknown"
+      },
+      "human_author": "sfbhsfbvdz <qiuyif@bu.edu>"
+    }
+  },
+  "attestation_metadata": {},
+  "remote_transcripts": {}
+}

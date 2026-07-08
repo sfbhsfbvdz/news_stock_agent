@@ -1,0 +1,35 @@
+.gitignore
+  s_95de2ce0702dbb::t_88df7eb7c7cb32 1-3
+README.md
+  s_95de2ce0702dbb::t_caebab618e460b 1-32
+advisor.py
+  s_95de2ce0702dbb::t_a5a69e15747caf 1-82
+analyzer.py
+  s_95de2ce0702dbb::t_ed189ad6d090f6 1-115
+config.py
+  s_95de2ce0702dbb::t_cc8bd078992431 1-66
+crawler.py
+  s_95de2ce0702dbb::t_5a070ca2f991be 1-190
+main.py
+  s_95de2ce0702dbb::t_a52314b1457890 1-90
+requirements.txt
+  s_95de2ce0702dbb::t_72a2fc2f61b2dc 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "b212f528f3d4aea1082d9b93c1bbad19c00f5f5b",
+  "prompts": {},
+  "sessions": {
+    "s_95de2ce0702dbb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "88ab4a4e-d707-46c5-8b33-a2937b645e00",
+        "model": "unknown"
+      },
+      "human_author": "sfbhsfbvdz <qiuyif@bu.edu>"
+    }
+  },
+  "attestation_metadata": {},
+  "remote_transcripts": {}
+}
